@@ -1,0 +1,2120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Job Detectives — 4th Grade English Game</title>
+<style>
+  :root {
+    --ink: #23315a;
+    --muted: #6676a0;
+    --paper: #ffffff;
+    --yellow: #ffd23f;
+    --pink: #ff6b8b;
+    --blue: #4d9bff;
+    --green: #35c48a;
+    --purple: #9b6cff;
+    --orange: #ff9f43;
+    --red: #ff5c6c;
+    --shadow: 0 18px 0 rgba(35, 49, 90, 0.08), 0 26px 50px rgba(35, 49, 90, 0.14);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { min-height: 100%; }
+
+  body {
+    margin: 0;
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 12% 18%, rgba(255, 210, 63, 0.40) 0 130px, transparent 131px),
+      radial-gradient(circle at 88% 12%, rgba(155, 108, 255, 0.22) 0 160px, transparent 161px),
+      radial-gradient(circle at 78% 88%, rgba(77, 155, 255, 0.22) 0 180px, transparent 181px),
+      linear-gradient(135deg, #fff9e8 0%, #eaf6ff 48%, #f6efff 100%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+  }
+
+  body::before, body::after {
+    content: "";
+    position: fixed;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: 50%;
+    opacity: 0.5;
+  }
+  body::before {
+    width: 120px; height: 120px;
+    left: -40px; bottom: 12%;
+    background: radial-gradient(circle at 35% 35%, #fff 0 18px, #bfe3ff 19px 40px, transparent 41px);
+  }
+  body::after {
+    width: 140px; height: 140px;
+    right: -30px; top: 45%;
+    background: radial-gradient(circle at 60% 40%, #fff 0 16px, #ffd6e2 17px 38px, transparent 39px);
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    width: min(100% - 28px, 960px);
+    margin: 0 auto;
+    padding: 22px 0 40px;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 900;
+    font-size: clamp(19px, 2.6vw, 27px);
+    letter-spacing: -0.5px;
+  }
+  .brand .mark {
+    display: grid;
+    place-items: center;
+    width: 52px; height: 52px;
+    flex: 0 0 auto;
+    border-radius: 17px;
+    background: linear-gradient(145deg, #ffd23f, #ff9f43);
+    box-shadow: 0 7px 0 #e5a624, 0 10px 20px rgba(229, 166, 36, 0.35);
+    font-size: 28px;
+    transform: rotate(-5deg);
+  }
+  .brand small {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
+  .top-actions { display: flex; align-items: center; gap: 10px; }
+
+  .score-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: var(--paper);
+    border: 3px solid var(--ink);
+    box-shadow: 0 5px 0 var(--ink);
+    font-weight: 900;
+    font-size: 19px;
+    white-space: nowrap;
+  }
+  .score-pill .star { font-size: 22px; }
+  .score-pill.bump { animation: bump 0.35s ease; }
+  @keyframes bump { 50% { transform: scale(1.14) rotate(-3deg); } }
+
+  .icon-btn {
+    width: 44px; height: 44px;
+    display: grid; place-items: center;
+    border-radius: 14px;
+    border: 3px solid var(--ink);
+    background: var(--paper);
+    box-shadow: 0 4px 0 var(--ink);
+    font-size: 20px;
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+  .icon-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+  .icon-btn.off { opacity: 0.55; }
+
+  .progress {
+    display: flex;
+    gap: 6px;
+    margin: 0 0 16px;
+  }
+  .progress span {
+    flex: 1;
+    height: 12px;
+    border-radius: 999px;
+    background: rgba(35, 49, 90, 0.10);
+    border: 2px solid rgba(35, 49, 90, 0.08);
+    transition: background 0.25s, transform 0.25s;
+  }
+  .progress span.done { background: var(--green); border-color: #23a874; }
+  .progress span.current {
+    background: var(--yellow);
+    border-color: #e5a624;
+    transform: scaleY(1.35);
+  }
+
+  .card {
+    position: relative;
+    background: var(--paper);
+    border: 4px solid var(--ink);
+    border-radius: 30px;
+    box-shadow: var(--shadow);
+    padding: clamp(20px, 3.6vw, 36px);
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; animation: rise 0.4s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- Start screen ---------- */
+  .start-card { text-align: center; padding: clamp(28px, 5vw, 54px); }
+  .hero-emoji {
+    font-size: clamp(52px, 9vw, 82px);
+    line-height: 1;
+    letter-spacing: -6px;
+    margin-bottom: 12px;
+    filter: drop-shadow(0 8px 8px rgba(35, 49, 90, 0.12));
+  }
+  h1 {
+    margin: 0 0 8px;
+    font-size: clamp(34px, 6.2vw, 58px);
+    line-height: 1.05;
+    letter-spacing: -1.6px;
+    background: linear-gradient(100deg, #ff5c6c, #ff9f43 45%, #9b6cff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .tagline {
+    font-size: clamp(16px, 2.4vw, 21px);
+    font-weight: 700;
+    color: var(--muted);
+    margin: 0 auto 20px;
+    max-width: 620px;
+  }
+  .how-to {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin: 22px 0 28px;
+    text-align: left;
+  }
+  .how-to div {
+    padding: 14px 16px;
+    border-radius: 18px;
+    background: #f5f8ff;
+    border: 3px solid #e6ecff;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .how-to b { display: block; font-size: 22px; margin-bottom: 4px; }
+
+  .big-btn {
+    appearance: none;
+    border: 4px solid var(--ink);
+    border-radius: 999px;
+    padding: 16px 42px;
+    font: inherit;
+    font-size: clamp(20px, 3vw, 26px);
+    font-weight: 900;
+    color: var(--ink);
+    background: linear-gradient(180deg, #ffe07a, var(--yellow));
+    box-shadow: 0 8px 0 var(--ink), 0 14px 24px rgba(35, 49, 90, 0.18);
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+  .big-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 0 var(--ink), 0 18px 28px rgba(35, 49, 90, 0.2); }
+  .big-btn:active { transform: translateY(6px); box-shadow: 0 2px 0 var(--ink); }
+
+  /* ---------- Flashcards screen ---------- */
+  .flash-screen { text-align: center; padding: clamp(24px, 4vw, 42px); }
+  .flash-screen h2 { margin: 6px 0 4px; font-size: clamp(26px, 4.4vw, 38px); letter-spacing: -0.8px; }
+  .flash-screen .tagline { margin-bottom: 20px; }
+  .flash-stage {
+    display: flex; align-items: center; justify-content: center;
+    gap: 12px; margin-bottom: 4px;
+  }
+  .nav-btn {
+    flex: 0 0 auto;
+    width: 56px; height: 56px;
+    border-radius: 18px;
+    border: 4px solid var(--ink);
+    background: #fff;
+    box-shadow: 0 5px 0 var(--ink);
+    font-size: 24px; font-weight: 900;
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+  .nav-btn:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--ink); }
+  .nav-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+  .flash-card {
+    flex: 1 1 auto;
+    max-width: 620px;
+    padding: 22px 18px 26px;
+    border: 4px solid var(--ink);
+    border-radius: 30px;
+    background: linear-gradient(155deg, #f4f8ff 0%, #fff6dc 100%);
+    box-shadow: 0 8px 0 var(--ink);
+  }
+  .flash-art {
+    width: 150px; height: 150px;
+    margin: 0 auto 14px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    border: 4px solid var(--ink);
+    background: radial-gradient(circle at 35% 30%, #fff 0 22%, #ffe6a3 23% 65%, #ffd23f 66%);
+    box-shadow: 0 7px 0 rgba(35, 49, 90, 0.18);
+    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+    font-size: 76px;
+    line-height: 1;
+  }
+  .flash-word {
+    font-size: clamp(30px, 5vw, 46px);
+    font-weight: 900;
+    letter-spacing: -1.2px;
+    line-height: 1.1;
+  }
+  .flash-place {
+    display: inline-block;
+    margin: 10px 0 12px;
+    padding: 7px 18px;
+    border-radius: 999px;
+    background: #e7f0ff;
+    border: 2px solid #bcd4ff;
+    color: #2a5fa8;
+    font-size: clamp(15px, 2.2vw, 19px);
+    font-weight: 800;
+  }
+  .flash-sentence {
+    margin: 0 auto 16px;
+    max-width: 520px;
+    font-size: clamp(16px, 2.4vw, 20px);
+    font-weight: 700;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+  .flash-speak { font-size: 16px; }
+  .voice-row {
+    display: flex; justify-content: center; align-items: center;
+    gap: 10px; margin: 16px 0 0;
+    font-size: 14px; font-weight: 800; color: var(--muted);
+  }
+  .voice-row select {
+    max-width: 300px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 3px solid var(--ink);
+    background: #fff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink);
+    box-shadow: 0 3px 0 var(--ink);
+    cursor: pointer;
+  }
+  .flash-dots {
+    display: flex; flex-wrap: wrap; justify-content: center;
+    gap: 7px; margin: 20px 0;
+  }
+  .flash-dots span {
+    width: 11px; height: 11px;
+    border-radius: 50%;
+    background: #dbe3f5;
+    border: 2px solid #b9c6e3;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+  }
+  .flash-dots span:hover { transform: scale(1.25); }
+  .flash-dots span.current { background: var(--yellow); border-color: #e5a624; transform: scale(1.35); }
+  .flash-actions { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+  /* ---------- Activity hub + mini-games ---------- */
+  .hub-screen { text-align: center; padding: clamp(24px, 4vw, 42px); }
+  .hub-screen h2 { margin: 6px 0 4px; font-size: clamp(26px, 4.4vw, 38px); letter-spacing: -0.8px; }
+  .hub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-top: 20px; }
+  .hub-card {
+    position: relative;
+    appearance: none;
+    border: 4px solid var(--ink);
+    border-radius: 24px;
+    padding: 22px 14px;
+    background: #fff;
+    box-shadow: 0 7px 0 var(--ink);
+    cursor: pointer;
+    font: inherit;
+    text-align: center;
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+  .hub-card:nth-child(1) { background: linear-gradient(160deg, #ffe9a8, var(--yellow)); }
+  .hub-card:nth-child(2) { background: linear-gradient(160deg, #a9d8ff, var(--blue)); color: #fff; text-shadow: 0 2px 2px rgba(0,0,0,.18); }
+  .hub-card:nth-child(3) { background: linear-gradient(160deg, #8ce6bd, var(--green)); color: #084d35; }
+  .hub-card:nth-child(4) { background: linear-gradient(160deg, #c7a6ff, var(--purple)); color: #fff; text-shadow: 0 2px 2px rgba(0,0,0,.18); }
+  .hub-card:hover { transform: translateY(-3px); box-shadow: 0 10px 0 var(--ink); }
+  .hub-card:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--ink); }
+  .hub-card .icon { font-size: 42px; line-height: 1; display: block; margin-bottom: 8px; }
+  .hub-card b { display: block; font-size: 20px; font-weight: 900; }
+  .hub-card span { display: block; font-size: 13px; font-weight: 700; opacity: .85; margin-top: 4px; }
+  .hub-badge {
+    position: absolute; top: 8px; right: 8px;
+    padding: 3px 9px; border-radius: 999px;
+    background: var(--ink); color: #fff;
+    font-size: 12px; font-weight: 900;
+    letter-spacing: 1px; text-shadow: none;
+  }
+  .hub-badge:empty { display: none; }
+
+  .mini-screen { text-align: center; padding: clamp(22px, 3.6vw, 36px); }
+  .mini-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .mini-screen h2 { margin: 4px 0 14px; font-size: clamp(23px, 3.8vw, 32px); letter-spacing: -0.6px; }
+  .mini-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+  .match-board { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 6px; }
+  .match-col { display: grid; gap: 10px; align-content: start; }
+  .match-tile {
+    appearance: none; border: 3px solid var(--ink); border-radius: 16px;
+    background: #f7faff; box-shadow: 0 4px 0 var(--ink);
+    padding: 12px 10px; font: inherit; font-size: clamp(15px, 2.2vw, 19px);
+    font-weight: 900; cursor: pointer; color: var(--ink);
+    transition: transform .12s, box-shadow .12s, background .12s;
+  }
+  .match-tile:hover:not(.done) { transform: translateY(-2px); box-shadow: 0 6px 0 var(--ink); }
+  .match-tile.selected { background: #fff0c2; transform: translateY(-3px); box-shadow: 0 7px 0 var(--ink); }
+  .match-tile.done { background: #dcf8e9; color: #137a52; opacity: .8; pointer-events: none; }
+  .match-tile .emoji { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: 24px; margin-right: 6px; }
+  .spell-art { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: 76px; min-height: 84px; }
+  .spell-art.hidden { visibility: hidden; }
+  .spell-input {
+    display: block; width: min(100%, 420px); margin: 14px auto;
+    padding: 14px 18px; border: 4px solid var(--ink); border-radius: 18px;
+    box-shadow: 0 6px 0 var(--ink);
+    font: inherit; font-size: clamp(20px, 3vw, 26px); font-weight: 900;
+    text-align: center; color: var(--ink); background: #fff;
+  }
+  .sentence-answer {
+    min-height: 74px; border: 3px dashed #b9c6e3; border-radius: 18px;
+    padding: 12px; display: flex; flex-wrap: wrap; gap: 8px;
+    justify-content: center; align-items: center; background: #f8faff;
+  }
+  .sentence-answer.empty::after { content: "Tap the words below to build the sentence"; color: #a7b1c9; font-weight: 700; font-size: 15px; }
+  .sentence-tiles { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 16px 0 4px; }
+  .word-tile {
+    appearance: none; border: 3px solid var(--ink); border-radius: 12px;
+    background: #fff; box-shadow: 0 4px 0 var(--ink);
+    padding: 9px 14px; font: inherit; font-size: clamp(16px, 2.4vw, 20px);
+    font-weight: 900; cursor: pointer; color: var(--ink);
+    transition: transform .12s, box-shadow .12s;
+  }
+  .word-tile:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--ink); }
+  .sentence-answer .word-tile { background: linear-gradient(160deg, #ffe07a, var(--yellow)); }
+
+  /* ---------- Game screen ---------- */
+  .round-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .round-badge {
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: #eef3ff;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+  }
+  .points-badge {
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: #fff4cf;
+    color: #96690b;
+    font-size: 16px;
+    font-weight: 900;
+  }
+
+  .question {
+    text-align: center;
+    font-size: clamp(27px, 4.6vw, 42px);
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: -0.8px;
+    margin: 4px 0 6px;
+  }
+  .question .qmark { color: var(--pink); }
+  .sub-question {
+    text-align: center;
+    color: var(--muted);
+    font-size: clamp(14px, 2vw, 17px);
+    font-weight: 700;
+    margin-bottom: 18px;
+  }
+
+  .clues { display: grid; gap: 12px; margin-bottom: 18px; }
+  .clue {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 78px;
+    padding: 14px 18px;
+    border-radius: 20px;
+    border: 3px solid var(--ink);
+    background: #fff;
+    overflow: hidden;
+  }
+  .clue::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 10px;
+  }
+  .clue[data-level="1"]::before { background: var(--blue); }
+  .clue[data-level="2"]::before { background: var(--purple); }
+  .clue[data-level="3"]::before { background: var(--orange); }
+  .clue .num {
+    flex: 0 0 auto;
+    width: 42px; height: 42px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fff;
+    font-size: 20px;
+    font-weight: 900;
+  }
+  .clue .body { min-width: 0; }
+  .clue .label {
+    display: block;
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    margin-bottom: 3px;
+  }
+  .clue .text {
+    display: block;
+    font-size: clamp(17px, 2.5vw, 22px);
+    font-weight: 800;
+    line-height: 1.25;
+  }
+  .clue.locked {
+    background: #f3f5fa;
+    border-style: dashed;
+    border-color: #c9d2e6;
+    color: #a7b1c9;
+  }
+  .clue.locked::before { background: #d5dced; }
+  .clue.locked .num { background: #c9d2e6; }
+  .clue.locked .label, .clue.locked .text { color: #a7b1c9; }
+  .clue.pop { animation: pop 0.42s cubic-bezier(.2, 1.5, .4, 1) both; }
+  @keyframes pop { 0% { opacity: 0; transform: scale(0.9) translateY(8px); } 100% { opacity: 1; transform: none; } }
+  .clue.big-emoji { min-height: 126px; }
+  .clue.big-emoji .emoji {
+    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+    font-size: clamp(52px, 8vw, 76px);
+    line-height: 1;
+    margin-left: auto;
+    padding-left: 10px;
+  }
+
+  .options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .option {
+    position: relative;
+    appearance: none;
+    border: 4px solid var(--ink);
+    border-radius: 22px;
+    min-height: 82px;
+    padding: 14px 16px 14px 58px;
+    font: inherit;
+    font-size: clamp(19px, 3vw, 27px);
+    font-weight: 900;
+    color: #fff;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 7px 0 var(--ink);
+    transition: transform 0.12s, box-shadow 0.12s, filter 0.12s;
+    text-shadow: 0 2px 2px rgba(0, 0, 0, 0.16);
+  }
+  .option:nth-child(1) { background: linear-gradient(160deg, #ff8fa3, var(--pink)); }
+  .option:nth-child(2) { background: linear-gradient(160deg, #79baff, var(--blue)); }
+  .option:nth-child(3) { background: linear-gradient(160deg, #59d9a5, var(--green)); }
+  .option:nth-child(4) { background: linear-gradient(160deg, #b28cff, var(--purple)); }
+  .option .key {
+    position: absolute;
+    left: 12px; top: 50%;
+    transform: translateY(-50%);
+    width: 34px; height: 34px;
+    display: grid; place-items: center;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.35);
+    font-size: 16px;
+    text-shadow: none;
+  }
+  .option:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 10px 0 var(--ink); filter: brightness(1.05); }
+  .option:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 2px 0 var(--ink); }
+  .option:disabled { cursor: default; }
+  .option.wrong { filter: grayscale(0.55) brightness(0.8); transform: translateY(4px); box-shadow: 0 3px 0 var(--ink); }
+  .option.correct { animation: jump 0.5s ease; box-shadow: 0 7px 0 var(--ink), 0 0 0 6px rgba(53, 196, 138, 0.35); }
+  @keyframes jump { 50% { transform: translateY(-9px) rotate(-1.5deg); } }
+
+  .clue-btn-row { display: flex; justify-content: center; margin-top: 18px; min-height: 52px; }
+  .clue-btn {
+    appearance: none;
+    border: 3px solid var(--ink);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 5px 0 var(--ink);
+    padding: 11px 24px;
+    font: inherit;
+    font-size: 17px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+  .clue-btn:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--ink); }
+  .clue-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+  .clue-btn span { color: #d08200; }
+
+  .feedback {
+    margin-top: 16px;
+    padding: 13px 18px;
+    border-radius: 18px;
+    border: 3px solid var(--ink);
+    font-size: clamp(18px, 2.8vw, 24px);
+    font-weight: 900;
+    text-align: center;
+    display: none;
+  }
+  .feedback.show { display: block; animation: pop 0.35s ease both; }
+  .feedback.good { background: #dcf8e9; color: #137a52; }
+  .feedback.try { background: #fff0d6; color: #a35c00; }
+  .shake { animation: shake 0.4s ease; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-9px) rotate(-0.5deg); }
+    40% { transform: translateX(8px) rotate(0.5deg); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(4px); }
+  }
+
+  /* ---------- Speaking screen ---------- */
+  .speak-card { text-align: center; padding: clamp(24px, 4vw, 42px); }
+  .speak-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 10px;
+  }
+  .speak-card h2 {
+    margin: 6px 0 4px;
+    font-size: clamp(26px, 4.4vw, 38px);
+    letter-spacing: -0.8px;
+  }
+  .speak-card .tagline { margin-bottom: 20px; }
+  .speak-prompt {
+    position: relative;
+    padding: 26px 20px 24px;
+    border: 4px solid var(--ink);
+    border-radius: 26px;
+    background: linear-gradient(150deg, #f2f7ff, #fff7e6);
+    box-shadow: 0 8px 0 var(--ink);
+    margin-bottom: 22px;
+  }
+  .mic {
+    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+    font-size: 56px;
+    line-height: 1;
+    animation: micPulse 1.6s ease-in-out infinite;
+  }
+  @keyframes micPulse { 50% { transform: scale(1.12) rotate(-5deg); } }
+  .speak-q {
+    margin: 10px 0 4px;
+    font-size: clamp(24px, 4.2vw, 36px);
+    font-weight: 900;
+    line-height: 1.2;
+  }
+  .speak-hint { color: var(--muted); font-size: 15px; font-weight: 700; }
+  .speak-answer {
+    display: none;
+    margin: 16px auto 0;
+    max-width: 620px;
+    padding: 12px 18px;
+    border-radius: 16px;
+    border: 3px dashed #5bbf95;
+    background: #e7faf0;
+    color: #126c4b;
+    font-size: clamp(17px, 2.6vw, 22px);
+    font-weight: 800;
+  }
+  .speak-answer.show { display: block; animation: pop 0.35s ease both; }
+  .speak-actions {
+    display: flex; justify-content: center; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+  }
+  .big-btn.small {
+    padding: 12px 28px;
+    font-size: clamp(17px, 2.6vw, 21px);
+    background: linear-gradient(180deg, #8ce6bd, var(--green));
+    color: #084d35;
+    box-shadow: 0 6px 0 var(--ink), 0 10px 18px rgba(35, 49, 90, 0.15);
+  }
+  .speak-dots { display: flex; justify-content: center; gap: 9px; margin-top: 20px; }
+  .speak-dots span {
+    width: 13px; height: 13px; border-radius: 50%;
+    background: #dbe3f5; border: 2px solid #b9c6e3;
+  }
+  .speak-dots span.done { background: var(--green); border-color: #22996b; }
+  .speak-dots span.current { background: var(--yellow); border-color: #e5a624; transform: scale(1.25); }
+  .speak-recap {
+    display: inline-block;
+    margin: -8px 0 18px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: #eee7ff;
+    color: #6b46b5;
+    font-size: 16px;
+    font-weight: 900;
+  }
+
+  /* ---------- End screen ---------- */
+  .end-card { text-align: center; padding: clamp(28px, 5vw, 52px); }
+  .trophy { font-size: clamp(70px, 12vw, 110px); line-height: 1; animation: bob 2.2s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-10px) rotate(-4deg); } }
+  .end-card h2 {
+    font-size: clamp(30px, 5.4vw, 48px);
+    margin: 10px 0 4px;
+    letter-spacing: -1px;
+    background: linear-gradient(100deg, #ff5c6c, #ff9f43 50%, #9b6cff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .stars { font-size: clamp(36px, 6vw, 54px); letter-spacing: 6px; margin: 10px 0; }
+  .final-score {
+    display: inline-block;
+    margin: 6px 0 18px;
+    padding: 14px 30px;
+    border: 4px solid var(--ink);
+    border-radius: 24px;
+    background: #fff4cf;
+    box-shadow: 0 7px 0 var(--ink);
+    font-size: clamp(26px, 4.6vw, 40px);
+    font-weight: 900;
+  }
+  .final-score small { display: block; font-size: 14px; color: var(--muted); letter-spacing: 0.6px; text-transform: uppercase; }
+  .end-note { font-size: clamp(16px, 2.4vw, 20px); font-weight: 700; color: var(--muted); margin: 0 0 26px; }
+
+  #confetti {
+    position: fixed;
+    inset: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 50;
+  }
+
+  @media (max-width: 560px) {
+    .option { min-height: 72px; font-size: 19px; padding-left: 52px; }
+    .clue { gap: 10px; padding: 12px 14px; }
+    .brand small { display: none; }
+    .score-pill { padding: 8px 13px; font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">🕵️</div>
+      <div>Job Detectives<small>MEB 4. Sınıf · Unit 7: Jobs</small></div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="homeBtn" type="button" aria-label="Back to activities" title="Activities">🏠</button>
+      <div class="score-pill" aria-label="Score"><span class="star">⭐</span><span id="scoreValue">0</span></div>
+      <button class="icon-btn" id="soundBtn" type="button" aria-label="Turn sound off" title="Sound on/off">🔊</button>
+    </div>
+  </div>
+
+  <div class="progress" id="progress" aria-label="Game progress"></div>
+
+  <!-- START -->
+  <section class="screen active card start-card" id="startScreen">
+    <div class="hero-emoji" aria-hidden="true">👩‍⚕️ 👨‍🏫 👨‍🚒 👩‍✈️</div>
+    <h1>Job Detectives!</h1>
+    <p class="tagline">Read the clues, guess the job, and collect stars. Are you ready, detective?</p>
+    <div class="how-to">
+      <div><b>🃏</b>Study the flashcards first.</div>
+      <div><b>1️⃣</b>Read three clues about one job.</div>
+      <div><b>⭐</b>Guess early: 30 → 20 → 10 points.</div>
+      <div><b>🎯</b>Answer 20 questions and win the trophy!</div>
+      <div><b>🎤</b>Speaking breaks after every 4 questions.</div>
+      <div><b>🎯</b>Choose from 4 gamified activities.</div>
+    </div>
+    <button class="big-btn" id="startBtn" type="button">Let's Play! 🚀</button>
+  </section>
+
+  <!-- FLASHCARDS -->
+  <section class="screen card flash-screen" id="flashScreen">
+    <div class="speak-head">
+      <span class="round-badge">🃏 Flashcards</span>
+      <span class="points-badge" id="flashCount">1 / 31</span>
+    </div>
+    <h2>Learn the jobs!</h2>
+    <p class="tagline">Look at the picture, say the word out loud, then hear how it sounds.</p>
+    <div class="flash-stage">
+      <button class="nav-btn" id="flashPrevBtn" type="button" aria-label="Previous card">◀</button>
+      <div class="flash-card" id="flashCard">
+        <div class="flash-art" id="flashEmoji" aria-hidden="true">🩺</div>
+        <div class="flash-word" id="flashWord">doctor</div>
+        <div class="flash-place" id="flashPlace">📍 in a hospital</div>
+        <p class="flash-sentence" id="flashSentence">He helps sick people. He uses a stethoscope.</p>
+        <button class="clue-btn flash-speak" id="flashSpeakBtn" type="button" title="Hear it in a woman's voice" aria-label="Hear this word in a woman's voice">🔊 Hear it</button>
+      </div>
+      <button class="nav-btn" id="flashNextBtn" type="button" aria-label="Next card">▶</button>
+    </div>
+    <div class="voice-row">
+      <label for="voiceSelect">🗣️ Voice</label>
+      <select id="voiceSelect" aria-label="Choose pronunciation voice"></select>
+    </div>
+    <div class="flash-dots" id="flashDots"></div>
+    <div class="flash-actions">
+      <button class="clue-btn" id="flashShuffleBtn" type="button">🔀 Shuffle</button>
+      <button class="big-btn" id="flashStartBtn" type="button">Choose an Activity 🚀</button>
+    </div>
+  </section>
+
+  <!-- ACTIVITY HUB -->
+  <section class="screen card hub-screen" id="hubScreen">
+    <h2>Choose an Activity! 🎯</h2>
+    <p class="tagline">Play on your own device. Earn points and stars in every activity.</p>
+    <div class="hub-grid">
+      <button class="hub-card" type="button" data-activity="adventure">
+        <span class="hub-badge" id="badge-adventure"></span>
+        <span class="icon">🕵️</span><b>Full Adventure</b><span>Quiz + speaking breaks</span>
+      </button>
+      <button class="hub-card" type="button" data-activity="match">
+        <span class="hub-badge" id="badge-match"></span>
+        <span class="icon">🔗</span><b>Job Match</b><span>Match jobs to places</span>
+      </button>
+      <button class="hub-card" type="button" data-activity="spell">
+        <span class="hub-badge" id="badge-spell"></span>
+        <span class="icon">⌨️</span><b>Spell It</b><span>Listen and type the word</span>
+      </button>
+      <button class="hub-card" type="button" data-activity="sentence">
+        <span class="hub-badge" id="badge-sentence"></span>
+        <span class="icon">🧩</span><b>Build a Sentence</b><span>Put the words in order</span>
+      </button>
+    </div>
+    <div class="mini-actions">
+      <button class="clue-btn" id="resetProgressBtn" type="button">↺ Reset activity stars</button>
+    </div>
+  </section>
+
+  <!-- JOB MATCH -->
+  <section class="screen card mini-screen" id="matchScreen">
+    <div class="mini-head">
+      <span class="round-badge">🔗 Job Match</span>
+      <span class="points-badge" id="matchRound">Board 1 / 3</span>
+    </div>
+    <h2>Match the job to the place!</h2>
+    <p class="sub-question">Tap a job, then tap the place where that person works.</p>
+    <div class="match-board">
+      <div class="match-col" id="matchJobs"></div>
+      <div class="match-col" id="matchPlaces"></div>
+    </div>
+    <div class="feedback" id="matchFeedback" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- SPELL IT -->
+  <section class="screen card mini-screen" id="spellScreen">
+    <div class="mini-head">
+      <span class="round-badge">⌨️ Spell It</span>
+      <span class="points-badge" id="spellRound">1 / 10</span>
+    </div>
+    <h2>Listen and type the job!</h2>
+    <div class="spell-art hidden" id="spellArt" aria-hidden="true">🩺</div>
+    <button class="clue-btn" id="spellHearBtn" type="button">🔊 Hear it again</button>
+    <input class="spell-input" id="spellInput" type="text" placeholder="Type the job..." autocomplete="off" spellcheck="false" aria-label="Type the job name" />
+    <div class="mini-actions">
+      <button class="big-btn small" id="spellCheckBtn" type="button">Check ✓</button>
+      <button class="clue-btn" id="spellHintBtn" type="button">💡 Show picture (−10 pts)</button>
+    </div>
+    <div class="feedback" id="spellFeedback" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- SENTENCE BUILDER -->
+  <section class="screen card mini-screen" id="sentenceScreen">
+    <div class="mini-head">
+      <span class="round-badge">🧩 Build a Sentence</span>
+      <span class="points-badge" id="sentenceRound">1 / 10</span>
+    </div>
+    <h2>Put the words in the right order!</h2>
+    <div class="sentence-answer empty" id="sentenceAnswer"></div>
+    <div class="sentence-tiles" id="sentenceTiles"></div>
+    <div class="mini-actions">
+      <button class="big-btn small" id="sentenceCheckBtn" type="button">Check ✓</button>
+      <button class="clue-btn" id="sentenceResetBtn" type="button">↺ Reset</button>
+    </div>
+    <div class="feedback" id="sentenceFeedback" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- MINI GAME RESULT -->
+  <section class="screen card end-card" id="miniEndScreen">
+    <div class="trophy" aria-hidden="true">🌟</div>
+    <h2 id="miniEndTitle">Great work!</h2>
+    <div class="stars" id="miniEndStars">⭐⭐⭐</div>
+    <div class="final-score"><small>Activity score</small><span id="miniEndScore">0 / 100</span></div>
+    <p class="end-note" id="miniEndNote">Well done, detective!</p>
+    <div class="mini-actions">
+      <button class="big-btn" id="miniAgainBtn" type="button">Play Again 🔁</button>
+      <button class="clue-btn" id="miniHomeBtn" type="button">🏠 More Activities</button>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section class="screen card" id="gameScreen">
+    <div class="round-head">
+      <span class="round-badge" id="roundBadge">Round 1 / 20</span>
+      <span class="points-badge" id="pointsBadge">⭐ 30 points</span>
+    </div>
+
+    <div class="question" id="questionText">What is his job?</div>
+    <div class="sub-question" id="subQuestion">Read the clues and choose the right job!</div>
+
+    <div class="clues" id="clues"></div>
+
+    <div class="options" id="options"></div>
+
+    <div class="clue-btn-row" id="clueBtnRow">
+      <button class="clue-btn" id="clueBtn" type="button">Need another clue? <span>−10 pts</span></button>
+    </div>
+
+    <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- SPEAKING -->
+  <section class="screen card speak-card" id="speakScreen">
+    <div class="speak-head">
+      <span class="round-badge">🎤 Speaking Time</span>
+      <span class="points-badge" id="speakCount">1 / 3</span>
+    </div>
+    <h2>Say it out loud!</h2>
+    <p class="tagline">Ask your teacher or a classmate. Speak first, then check the model answer.</p>
+    <div class="speak-prompt">
+      <div class="mic" id="speakEmoji" aria-hidden="true">🎤</div>
+      <div class="speak-q" id="speakQuestion">What is your job?</div>
+      <div class="speak-hint">🎧 Listen to yourself — then tap "Show answer".</div>
+      <div class="speak-answer" id="speakAnswer"></div>
+    </div>
+    <div class="speak-actions">
+      <button class="clue-btn" id="showAnswerBtn" type="button">Show answer 👀</button>
+      <button class="big-btn small" id="speakDoneBtn" type="button">I said it! ✅</button>
+    </div>
+    <div class="speak-dots" id="speakDots"></div>
+  </section>
+
+  <!-- END -->
+  <section class="screen card end-card" id="endScreen">
+    <div class="trophy" aria-hidden="true">🏆</div>
+    <h2 id="endTitle">You're a Job Detective!</h2>
+    <div class="stars" id="endStars" aria-label="Stars earned">⭐⭐⭐</div>
+    <div class="final-score"><small>Total score</small><span id="finalScore">0 / 600</span></div>
+    <div class="speak-recap" id="speakRecap">🎤 Speaking practice: 0 / 25</div>
+    <p class="end-note" id="endNote">Amazing work, detective!</p>
+    <button class="big-btn" id="againBtn" type="button">Play Again 🔁</button>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------------- Data ---------------- */
+  const JOBS = [
+    { id: "doctor",    name: "doctor",    place: "a hospital",       he: "{P} helps sick people. {P} uses a stethoscope.",      you: "You help sick people. You use a stethoscope.",      emoji: "🩺👨‍⚕️" },
+    { id: "nurse",     name: "nurse",     place: "a hospital",       he: "{P} takes care of sick people. {P} gives medicine.",   you: "You take care of sick people. You give medicine.",   emoji: "💉👩‍⚕️" },
+    { id: "teacher",   name: "teacher",   place: "a school",         he: "{P} teaches students. {P} uses books and a board.",    you: "You teach students. You use books and a board.",     emoji: "📚👨‍🏫" },
+    { id: "policeman", name: "policeman", place: "a police station", he: "{P} keeps our city safe. {P} wears a blue uniform.",   you: "You keep our city safe. You wear a blue uniform.",    emoji: "🚓👮‍♂️" },
+    { id: "fireman",   name: "fireman",   place: "a fire station",   he: "{P} puts out fires. {P} uses a big hose.",            you: "You put out fires. You use a big hose.",             emoji: "🚒👨‍🚒" },
+    { id: "vet",       name: "vet",       place: "a farm",           he: "{P} helps sick animals. {P} loves dogs and cats.",     you: "You help sick animals. You love dogs and cats.",      emoji: "🐶🐾" },
+    { id: "chef",      name: "chef",      place: "a restaurant",     he: "{P} cooks delicious food. {P} uses a big pan.",        you: "You cook delicious food. You use a big pan.",         emoji: "🍳👨‍🍳" },
+    { id: "farmer",    name: "farmer",    place: "a farm",           he: "{P} grows food. {P} drives a tractor.",               you: "You grow food. You drive a tractor.",                emoji: "🌾🚜" },
+    { id: "pilot",     name: "pilot",     place: "an airport",       he: "{P} flies a plane. {P} sits in the cockpit.",         you: "You fly a plane. You sit in the cockpit.",           emoji: "✈️👨‍✈️" },
+    { id: "singer",    name: "singer",    place: "a restaurant",     he: "{P} sings beautiful songs. {P} uses a microphone.",    you: "You sing beautiful songs. You use a microphone.",     emoji: "🎤🎶" },
+    { id: "dancer",    name: "dancer",    place: "a school",         he: "{P} dances on a stage. {P} practices every day.",      you: "You dance on a stage. You practice every day.",       emoji: "🩰💃" },
+    { id: "actor",     name: "actor",     place: "a restaurant",     he: "{P} acts in plays. {P} wears fun costumes.",          you: "You act in plays. You wear fun costumes.",           emoji: "🎭🎬" },
+    { id: "writer",    name: "writer",    place: "a school",         he: "{P} writes stories and books. {P} uses a computer.",   you: "You write stories and books. You use a computer.",    emoji: "✍️📖" },
+    { id: "dentist",   name: "dentist",   place: "a hospital",       he: "{P} takes care of people's teeth. {P} uses a small mirror.", you: "You take care of people's teeth. You use a small mirror.", emoji: "🦷🪞" },
+    { id: "librarian", name: "librarian", place: "a school",         he: "{P} helps people find books. {P} works in the library.",  you: "You help people find books. You work in the library.",  emoji: "📖🏛️" },
+    { id: "waiter",    name: "waiter",    place: "a restaurant",     he: "{P} brings food to people. {P} carries a tray.",         you: "You bring food to people. You carry a tray.",          emoji: "🍽️🤵" },
+    { id: "flight attendant", name: "flight attendant", place: "an airport", he: "{P} helps people on a plane. {P} serves drinks and snacks.", you: "You help people on a plane. You serve drinks and snacks.", emoji: "🧳✈️" },
+    { id: "gardener",  name: "gardener",  place: "a farm",           he: "{P} takes care of plants and flowers. {P} uses a watering can.", you: "You take care of plants and flowers. You use a watering can.", emoji: "🌻🚿" },
+    { id: "musician",  name: "musician",  place: "a restaurant",     he: "{P} plays an instrument. {P} makes beautiful music.",     you: "You play an instrument. You make beautiful music.",     emoji: "🎸🎹" },
+    { id: "baker",     name: "baker",     place: "a restaurant",     he: "{P} makes bread and cakes. {P} uses a big oven.",          you: "You make bread and cakes. You use a big oven.",         emoji: "🥐🍞" },
+    { id: "painter",   name: "painter",   place: "a school",         he: "{P} paints beautiful pictures. {P} uses a brush.",        you: "You paint beautiful pictures. You use a brush.",        emoji: "🎨🖌️" },
+    { id: "pharmacist", name: "pharmacist", place: "a hospital",     he: "{P} prepares medicine. {P} helps people feel better.",    you: "You prepare medicine. You help people feel better.",      emoji: "💊⚕️" },
+    { id: "paramedic", name: "paramedic", place: "a hospital",       he: "{P} helps sick people quickly. {P} uses an ambulance.",   you: "You help sick people quickly. You use an ambulance.",     emoji: "🚑👨‍⚕️" },
+    { id: "principal", name: "principal", place: "a school",         he: "{P} leads the school. {P} talks to students and teachers.", you: "You lead the school. You talk to students and teachers.", emoji: "🏫🎓" },
+    { id: "coach",     name: "coach",     place: "a school",         he: "{P} teaches sports. {P} uses a whistle.",                you: "You teach sports. You use a whistle.",                   emoji: "⚽📣" },
+    { id: "security guard", name: "security guard", place: "a school", he: "{P} keeps people safe. {P} checks the doors.",          you: "You keep people safe. You check the doors.",               emoji: "🛡️👮" },
+    { id: "bus driver", name: "bus driver", place: "an airport",     he: "{P} drives a big bus. {P} takes people to the terminal.", you: "You drive a big bus. You take people to the terminal.",    emoji: "🚌🗝️" },
+    { id: "mechanic",  name: "mechanic",  place: "an airport",       he: "{P} fixes planes and machines. {P} uses tools.",          you: "You fix planes and machines. You use tools.",             emoji: "🔧🛠️" },
+    { id: "tour guide", name: "tour guide", place: "an airport",     he: "{P} shows people around. {P} tells interesting stories.", you: "You show people around. You tell interesting stories.",    emoji: "🗺️🧳" },
+    { id: "bartender", name: "bartender", place: "a restaurant",     he: "{P} makes drinks. {P} stands behind the bar.",            you: "You make drinks. You stand behind the bar.",              emoji: "🍹🥤" },
+    { id: "scientist", name: "scientist", place: "a school",         he: "{P} does experiments. {P} uses a microscope.",            you: "You do experiments. You use a microscope.",               emoji: "🔬🧪" }
+  ];
+
+  const PRONOUNS = {
+    your: {
+      jobQuestion: "What is <span class='qmark'>your</span> job?",
+      whereQuestion: "Where do you work?",
+      doQuestion: "What do you do?",
+      subject: "You",
+      workVerb: "work"
+    },
+    his: {
+      jobQuestion: "What is <span class='qmark'>his</span> job?",
+      whereQuestion: "Where does he work?",
+      doQuestion: "What does he do?",
+      subject: "He",
+      workVerb: "works"
+    },
+    her: {
+      jobQuestion: "What is <span class='qmark'>her</span> job?",
+      whereQuestion: "Where does she work?",
+      doQuestion: "What does she do?",
+      subject: "She",
+      workVerb: "works"
+    }
+  };
+
+  const PRAISE = ["Awesome! 🎉", "Great job! 🌟", "Fantastic! 🚀", "You got it! 👏", "Super detective! 🦸"];
+  const TRY_AGAIN = ["Try again! 💪 You can do it!", "Not quite — try again! 😊", "Good try! Take another look! 🔍", "Almost! Try again! 🌈"];
+
+  // Speaking practice: one short set after every 4th question.
+  const SPEAKING_CHECKPOINTS = [4, 8, 12, 16, 20];
+  const SPEAKING_SETS = [
+    [
+      { q: "What is your job?", a: "I am a doctor.", emoji: "🩺" },
+      { q: "What is his job?", a: "He is a policeman.", emoji: "👮‍♂️" },
+      { q: "What is her job?", a: "She is a teacher.", emoji: "👩‍🏫" },
+      { q: "What is her job?", a: "She is a pharmacist.", emoji: "💊" },
+      { q: "What is his job?", a: "He is a paramedic.", emoji: "🚑" }
+    ],
+    [
+      { q: "Where do you work?", a: "I work in a hospital.", emoji: "🏥" },
+      { q: "Where does he work?", a: "He works at a fire station.", emoji: "🚒" },
+      { q: "Where does she work?", a: "She works in a school.", emoji: "🏫" },
+      { q: "Where does he work?", a: "He works in a school. He is a principal.", emoji: "🎓" },
+      { q: "Where do you work?", a: "I work at an airport. I am a mechanic.", emoji: "🔧" }
+    ],
+    [
+      { q: "What do you do?", a: "I help sick people.", emoji: "💉" },
+      { q: "What does he do?", a: "He flies a plane.", emoji: "✈️" },
+      { q: "What does she do?", a: "She cooks delicious food.", emoji: "🍳" },
+      { q: "What does she do?", a: "She teaches sports. She is a coach.", emoji: "⚽" },
+      { q: "What does he do?", a: "He drives a bus. He is a bus driver.", emoji: "🚌" }
+    ],
+    [
+      { q: "What is his job?", a: "He is a chef.", emoji: "👨‍🍳" },
+      { q: "Where does she work?", a: "She works at an airport.", emoji: "🧳" },
+      { q: "What do you do?", a: "I grow food on a farm.", emoji: "🌾" },
+      { q: "Where does she work?", a: "She works at an airport. She is a tour guide.", emoji: "🗺️" },
+      { q: "What does he do?", a: "He makes drinks. He is a bartender.", emoji: "🍹" }
+    ],
+    [
+      { q: "What is your job?", a: "I am a pilot.", emoji: "👨‍✈️" },
+      { q: "Where does he work?", a: "He works on a farm.", emoji: "🚜" },
+      { q: "What does she do?", a: "She takes care of sick animals.", emoji: "🐶" },
+      { q: "What is her job?", a: "She is a scientist.", emoji: "🔬" },
+      { q: "Where does he work?", a: "He works in a school. He is a security guard.", emoji: "🛡️" }
+    ]
+  ];
+  const TOTAL_SPEAKING = SPEAKING_SETS.reduce(function (n, set) { return n + set.length; }, 0);
+
+  const SENTENCE_BANK = [
+    ["What", "is", "your", "job", "?"],
+    ["What", "is", "his", "job", "?"],
+    ["What", "is", "her", "job", "?"],
+    ["Where", "do", "you", "work", "?"],
+    ["Where", "does", "he", "work", "?"],
+    ["Where", "does", "she", "work", "?"],
+    ["What", "do", "you", "do", "?"],
+    ["What", "does", "he", "do", "?"],
+    ["What", "does", "she", "do", "?"],
+    ["He", "works", "in", "a", "hospital", "."],
+    ["She", "works", "at", "an", "airport", "."],
+    ["I", "am", "a", "teacher", "."],
+    ["She", "is", "a", "nurse", "."]
+  ];
+
+  /* ---------------- DOM ---------------- */
+  const el = {
+    score: document.getElementById("scoreValue"),
+    soundBtn: document.getElementById("soundBtn"),
+    progress: document.getElementById("progress"),
+    startScreen: document.getElementById("startScreen"),
+    flashScreen: document.getElementById("flashScreen"),
+    hubScreen: document.getElementById("hubScreen"),
+    matchScreen: document.getElementById("matchScreen"),
+    spellScreen: document.getElementById("spellScreen"),
+    sentenceScreen: document.getElementById("sentenceScreen"),
+    miniEndScreen: document.getElementById("miniEndScreen"),
+    gameScreen: document.getElementById("gameScreen"),
+    speakScreen: document.getElementById("speakScreen"),
+    endScreen: document.getElementById("endScreen"),
+    startBtn: document.getElementById("startBtn"),
+    againBtn: document.getElementById("againBtn"),
+    roundBadge: document.getElementById("roundBadge"),
+    pointsBadge: document.getElementById("pointsBadge"),
+    questionText: document.getElementById("questionText"),
+    subQuestion: document.getElementById("subQuestion"),
+    clues: document.getElementById("clues"),
+    options: document.getElementById("options"),
+    clueBtn: document.getElementById("clueBtn"),
+    clueBtnRow: document.getElementById("clueBtnRow"),
+    feedback: document.getElementById("feedback"),
+    endTitle: document.getElementById("endTitle"),
+    endStars: document.getElementById("endStars"),
+    finalScore: document.getElementById("finalScore"),
+    endNote: document.getElementById("endNote"),
+    speakCount: document.getElementById("speakCount"),
+    speakEmoji: document.getElementById("speakEmoji"),
+    speakQuestion: document.getElementById("speakQuestion"),
+    speakAnswer: document.getElementById("speakAnswer"),
+    speakDots: document.getElementById("speakDots"),
+    showAnswerBtn: document.getElementById("showAnswerBtn"),
+    speakDoneBtn: document.getElementById("speakDoneBtn"),
+    speakRecap: document.getElementById("speakRecap"),
+    flashCount: document.getElementById("flashCount"),
+    flashEmoji: document.getElementById("flashEmoji"),
+    flashWord: document.getElementById("flashWord"),
+    flashPlace: document.getElementById("flashPlace"),
+    flashSentence: document.getElementById("flashSentence"),
+    flashDots: document.getElementById("flashDots"),
+    flashPrevBtn: document.getElementById("flashPrevBtn"),
+    flashNextBtn: document.getElementById("flashNextBtn"),
+    flashShuffleBtn: document.getElementById("flashShuffleBtn"),
+    flashSpeakBtn: document.getElementById("flashSpeakBtn"),
+    flashStartBtn: document.getElementById("flashStartBtn"),
+    voiceSelect: document.getElementById("voiceSelect"),
+    homeBtn: document.getElementById("homeBtn"),
+    matchRound: document.getElementById("matchRound"),
+    matchJobs: document.getElementById("matchJobs"),
+    matchPlaces: document.getElementById("matchPlaces"),
+    matchFeedback: document.getElementById("matchFeedback"),
+    spellRound: document.getElementById("spellRound"),
+    spellArt: document.getElementById("spellArt"),
+    spellHearBtn: document.getElementById("spellHearBtn"),
+    spellInput: document.getElementById("spellInput"),
+    spellCheckBtn: document.getElementById("spellCheckBtn"),
+    spellHintBtn: document.getElementById("spellHintBtn"),
+    spellFeedback: document.getElementById("spellFeedback"),
+    sentenceRound: document.getElementById("sentenceRound"),
+    sentenceAnswer: document.getElementById("sentenceAnswer"),
+    sentenceTiles: document.getElementById("sentenceTiles"),
+    sentenceCheckBtn: document.getElementById("sentenceCheckBtn"),
+    sentenceResetBtn: document.getElementById("sentenceResetBtn"),
+    sentenceFeedback: document.getElementById("sentenceFeedback"),
+    miniEndTitle: document.getElementById("miniEndTitle"),
+    miniEndStars: document.getElementById("miniEndStars"),
+    miniEndScore: document.getElementById("miniEndScore"),
+    miniEndNote: document.getElementById("miniEndNote"),
+    miniAgainBtn: document.getElementById("miniAgainBtn"),
+    miniHomeBtn: document.getElementById("miniHomeBtn"),
+    resetProgressBtn: document.getElementById("resetProgressBtn"),
+    badges: {
+      adventure: document.getElementById("badge-adventure"),
+      match: document.getElementById("badge-match"),
+      spell: document.getElementById("badge-spell"),
+      sentence: document.getElementById("badge-sentence")
+    }
+  };
+
+  const TOTAL_ROUNDS = 20;
+  const MAX_SCORE = TOTAL_ROUNDS * 30;
+
+  const state = {
+    rounds: [],
+    index: 0,
+    score: 0,
+    clueLevel: 0,
+    answered: false,
+    soundOn: true,
+    advanceTimer: null,
+    speakDone: 0,
+    speakIndex: 0,
+    speakSet: [],
+    speakAfterLast: false,
+    answerShown: false,
+    flashCards: [],
+    flashIndex: 0,
+    activity: "adventure",
+    matchRound: 0,
+    matchBoards: [],
+    matchScore: 0,
+    matchSelected: null,
+    matchMatched: 0,
+    spellCards: [],
+    spellIndex: 0,
+    spellScore: 0,
+    spellHinted: false,
+    sentenceCards: [],
+    sentenceIndex: 0,
+    sentenceScore: 0,
+    sentencePicked: [],
+    sentenceTiles: [],
+    miniTimer: null,
+    streak: 0,
+    wrongAttempts: 0
+  };
+
+  /* ---------------- Helpers ---------------- */
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function randomFrom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function placePhrase(place) {
+    if (place.indexOf("farm") !== -1) return "on " + place;
+    if (place === "a hospital" || place === "a school") return "in " + place;
+    return "at " + place;
+  }
+
+  const PROGRESS_KEY = "jobDetectivesProgress";
+  const ACTIVITY_MAX = { adventure: 600, match: 120, spell: 200, sentence: 150 };
+
+  function loadProgress() {
+    try {
+      return JSON.parse(localStorage.getItem(PROGRESS_KEY)) || {};
+    } catch (e) { return {}; }
+  }
+
+  function saveActivityResult(activity, score) {
+    const data = loadProgress();
+    const max = ACTIVITY_MAX[activity] || 100;
+    if (!data[activity] || score > data[activity].score) {
+      const pct = score / max;
+      data[activity] = {
+        score: score,
+        stars: pct >= 0.8 ? 3 : pct >= 0.5 ? 2 : 1
+      };
+      try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(data)); } catch (e) { /* ignore */ }
+    }
+    renderHubBadges();
+  }
+
+  function renderHubBadges() {
+    const data = loadProgress();
+    Object.keys(el.badges).forEach(function (key) {
+      const record = data[key];
+      el.badges[key].textContent = record && record.stars
+        ? "⭐".repeat(record.stars) + "☆".repeat(3 - record.stars)
+        : "";
+    });
+  }
+
+  function bumpScore() {
+    el.score.classList.remove("bump");
+    void el.score.offsetWidth;
+    el.score.classList.add("bump");
+  }
+
+  function buildRounds() {
+    const jobs = shuffle(JOBS).slice(0, TOTAL_ROUNDS);
+    const pronounPool = [];
+    ["your", "his", "her"].forEach(function (p, i) {
+      const count = Math.floor(TOTAL_ROUNDS / 3) + (i < TOTAL_ROUNDS % 3 ? 1 : 0);
+      for (let n = 0; n < count; n++) pronounPool.push(p);
+    });
+    const pool = shuffle(pronounPool);
+    function take(value) {
+      const i = pool.indexOf(value === "any" ? pool[0] : value);
+      return pool.splice(i < 0 ? 0 : i, 1)[0];
+    }
+
+    // Gendered job names get a matching pronoun; the rest get whatever remains.
+    const gendered = { policeman: "his", fireman: "his", waiter: "his", nurse: "her" };
+    const pronouns = new Array(jobs.length).fill(null);
+    jobs.forEach(function (job, i) {
+      if (gendered[job.id]) pronouns[i] = take(gendered[job.id]);
+    });
+    jobs.forEach(function (job, i) {
+      if (!pronouns[i]) pronouns[i] = take("any");
+    });
+
+    return jobs.map(function (job, i) {
+      const distractors = shuffle(JOBS.filter(function (j) { return j.id !== job.id; })).slice(0, 3);
+      return {
+        job: job,
+        pronoun: pronouns[i],
+        options: shuffle([job].concat(distractors))
+      };
+    });
+  }
+
+  function renderProgress() {
+    el.progress.innerHTML = "";
+    for (let i = 0; i < TOTAL_ROUNDS; i++) {
+      const seg = document.createElement("span");
+      if (i < state.index) seg.className = "done";
+      else if (i === state.index && state.index < TOTAL_ROUNDS) seg.className = "current";
+      el.progress.appendChild(seg);
+    }
+  }
+
+  function showScreen(screen) {
+    [el.startScreen, el.flashScreen, el.hubScreen, el.matchScreen, el.spellScreen,
+     el.sentenceScreen, el.miniEndScreen, el.gameScreen, el.speakScreen, el.endScreen].forEach(function (s) {
+      s.classList.toggle("active", s === screen);
+    });
+    el.progress.style.display = screen === el.gameScreen ? "flex" : "none";
+  }
+
+  /* ---------------- Tiny Web Audio sounds (no libraries) ---------------- */
+  let audioCtx = null;
+  function tone(freq, start, duration, type, volume) {
+    if (!state.soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const t0 = audioCtx.currentTime + start;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(freq, t0);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(volume || 0.09, t0 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(t0);
+      osc.stop(t0 + duration + 0.03);
+    } catch (e) { /* sound is optional */ }
+  }
+  const sound = {
+    click: function () { tone(520, 0, 0.09, "sine", 0.05); },
+    clue: function () { tone(660, 0, 0.10, "triangle", 0.05); },
+    good: function () { tone(660, 0, 0.12, "sine", 0.08); tone(880, 0.11, 0.20, "sine", 0.08); },
+    bad: function () { tone(220, 0, 0.16, "triangle", 0.06); },
+    win: function () { [523, 659, 784, 1046].forEach(function (f, i) { tone(f, i * 0.12, 0.26, "sine", 0.07); }); }
+  };
+
+  /* ---------------- Confetti ---------------- */
+  const canvas = document.getElementById("confetti");
+  const ctx = canvas.getContext("2d");
+  let particles = [];
+  let confettiRunning = false;
+  const COLORS = ["#ff5c6c", "#ffd23f", "#4d9bff", "#35c48a", "#9b6cff", "#ff9f43", "#ff8fa3"];
+
+  function sizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  sizeCanvas();
+  window.addEventListener("resize", sizeCanvas);
+
+  function launchConfetti(x, y) {
+    for (let i = 0; i < 110; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 4 + Math.random() * 9;
+      particles.push({
+        x: x, y: y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 5,
+        size: 7 + Math.random() * 9,
+        color: randomFrom(COLORS),
+        rotation: Math.random() * Math.PI,
+        spin: (Math.random() - 0.5) * 0.3,
+        life: 90 + Math.random() * 45,
+        age: 0,
+        round: Math.random() > 0.5
+      });
+    }
+    if (!confettiRunning) {
+      confettiRunning = true;
+      requestAnimationFrame(drawConfetti);
+    }
+  }
+
+  function drawConfetti() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles = particles.filter(function (p) { return p.age < p.life && p.y < canvas.height + 30; });
+    particles.forEach(function (p) {
+      p.age++;
+      p.vy += 0.19;
+      p.vx *= 0.992;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rotation += p.spin;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - p.age / p.life);
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rotation);
+      ctx.fillStyle = p.color;
+      if (p.round) {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.66);
+      }
+      ctx.restore();
+    });
+    if (particles.length) requestAnimationFrame(drawConfetti);
+    else { confettiRunning = false; ctx.clearRect(0, 0, canvas.width, canvas.height); }
+  }
+
+  /* ---------------- Flashcards ---------------- */
+  function openFlashcards() {
+    state.flashCards = shuffle(JOBS);
+    state.flashIndex = 0;
+    showScreen(el.flashScreen);
+    populateVoiceSelect();
+    renderFlashCard();
+    sound.click();
+  }
+
+  function renderFlashCard() {
+    const job = state.flashCards[state.flashIndex];
+    el.flashCount.textContent = (state.flashIndex + 1) + " / " + state.flashCards.length;
+    el.flashEmoji.textContent = job.emoji;
+    el.flashWord.textContent = job.name;
+    el.flashPlace.textContent = "📍 " + placePhrase(job.place);
+    el.flashSentence.textContent = job.he.replace(/\{P\}/g, "He");
+    el.flashCard.style.animation = "none";
+    void el.flashCard.offsetWidth;
+    el.flashCard.style.animation = "pop 0.35s ease both";
+
+    el.flashDots.innerHTML = "";
+    state.flashCards.forEach(function (card, i) {
+      const dot = document.createElement("span");
+      if (i === state.flashIndex) dot.className = "current";
+      dot.title = card.name;
+      dot.addEventListener("click", function () {
+        state.flashIndex = i;
+        renderFlashCard();
+      });
+      el.flashDots.appendChild(dot);
+    });
+  }
+
+  function moveFlash(step) {
+    const n = state.flashCards.length;
+    state.flashIndex = (state.flashIndex + step + n) % n;
+    renderFlashCard();
+    sound.click();
+  }
+
+  function shuffleFlashcards() {
+    state.flashCards = shuffle(JOBS);
+    state.flashIndex = 0;
+    renderFlashCard();
+    sound.clue();
+  }
+
+  // Prefer a woman's English voice for pronunciation.
+  const FEMALE_VOICE_HINTS = [
+    "aria", "zira", "samantha", "jenny", "karen", "victoria", "moira",
+    "tessa", "fiona", "female", "google uk english female", "google us english"
+  ];
+  const MALE_VOICE_HINTS = ["david", "mark", "daniel", "alex", "george", "male"];
+
+  function pickFemaleVoice() {
+    if (!window.speechSynthesis) return null;
+    const voices = window.speechSynthesis.getVoices().filter(function (v) {
+      return /^en([-_]|$)/i.test(v.lang);
+    });
+    if (!voices.length) return null;
+
+    for (let i = 0; i < FEMALE_VOICE_HINTS.length; i++) {
+      const hint = FEMALE_VOICE_HINTS[i];
+      const found = voices.find(function (v) { return v.name.toLowerCase().indexOf(hint) !== -1; });
+      if (found) return found;
+    }
+    const byGender = voices.find(function (v) {
+      return v.gender && v.gender.toLowerCase() === "female";
+    });
+    if (byGender) return byGender;
+    return voices.find(function (v) {
+      const name = v.name.toLowerCase();
+      return !MALE_VOICE_HINTS.some(function (hint) { return name.indexOf(hint) !== -1; });
+    }) || voices[0];
+  }
+
+  function englishVoices() {
+    if (!window.speechSynthesis) return [];
+    return window.speechSynthesis.getVoices().filter(function (v) {
+      return /^en([-_]|$)/i.test(v.lang);
+    });
+  }
+
+  function isLikelyFemale(voice) {
+    if (voice.gender) return voice.gender.toLowerCase() === "female";
+    const name = voice.name.toLowerCase();
+    if (FEMALE_VOICE_HINTS.some(function (h) { return name.indexOf(h) !== -1; })) return true;
+    if (MALE_VOICE_HINTS.some(function (h) { return name.indexOf(h) !== -1; })) return false;
+    return false;
+  }
+
+  function populateVoiceSelect() {
+    const select = el.voiceSelect;
+    select.innerHTML = "";
+    const voices = englishVoices();
+    if (!voices.length) {
+      const option = document.createElement("option");
+      option.value = "";
+      option.textContent = "Default voice";
+      select.appendChild(option);
+      return;
+    }
+    voices.forEach(function (voice) {
+      const option = document.createElement("option");
+      option.value = voice.voiceURI;
+      option.textContent = (isLikelyFemale(voice) ? "♀ " : "♂ ") + voice.name;
+      select.appendChild(option);
+    });
+    let wanted = "";
+    try { wanted = localStorage.getItem("jobDetectivesVoice") || ""; } catch (e) { /* ignore */ }
+    if (!wanted) {
+      const preferred = pickFemaleVoice();
+      wanted = preferred ? preferred.voiceURI : "";
+    }
+    if (wanted && Array.prototype.some.call(select.options, function (o) { return o.value === wanted; })) {
+      select.value = wanted;
+    }
+  }
+
+  // Voices load asynchronously in some browsers; refresh the list when they are ready.
+  if (window.speechSynthesis) {
+    window.speechSynthesis.getVoices();
+    if (window.speechSynthesis.onvoiceschanged !== undefined) {
+      window.speechSynthesis.onvoiceschanged = function () {
+        populateVoiceSelect();
+      };
+    }
+  }
+
+  function speakText(text) {
+    if (!state.soundOn) return;
+    try {
+      if (!window.speechSynthesis) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      const chosenURI = el.voiceSelect.value;
+      const voice = englishVoices().find(function (v) { return v.voiceURI === chosenURI; }) || pickFemaleVoice();
+      if (voice) {
+        utter.voice = voice;
+        utter.lang = voice.lang;
+      } else {
+        utter.lang = "en-US";
+      }
+      utter.rate = 0.85;
+      utter.pitch = 1.05;
+      window.speechSynthesis.speak(utter);
+    } catch (e) { /* pronunciation audio is optional */ }
+  }
+
+  function speakFlashcard() {
+    const job = state.flashCards[state.flashIndex];
+    speakText(job.name + ". " + job.he.replace(/\{P\}/g, "He"));
+  }
+
+  /* ---------------- Extra classroom activities ---------------- */
+  function showHub() {
+    if (state.miniTimer) clearTimeout(state.miniTimer);
+    if (state.advanceTimer) clearTimeout(state.advanceTimer);
+    sound.click();
+    showScreen(el.hubScreen);
+    renderHubBadges();
+  }
+
+  function startActivity(name) {
+    if (state.miniTimer) clearTimeout(state.miniTimer);
+    state.activity = name;
+    if (name === "adventure") startGame();
+    else if (name === "match") startMatch();
+    else if (name === "spell") startSpell();
+    else if (name === "sentence") startSentence();
+  }
+
+  function buildMatchBoards() {
+    const pool = shuffle(JOBS);
+    const used = {};
+    const boards = [];
+    for (let b = 0; b < 3; b++) {
+      const board = [];
+      for (let i = 0; i < pool.length && board.length < 4; i++) {
+        const job = pool[i];
+        if (!used[job.id] && !board.some(function (x) { return x.place === job.place; })) {
+          board.push(job);
+          used[job.id] = true;
+        }
+      }
+      boards.push(board);
+    }
+    return boards;
+  }
+
+  function startMatch() {
+    state.score = 0;
+    el.score.textContent = "0";
+    state.matchBoards = buildMatchBoards();
+    state.matchRound = 0;
+    state.matchScore = 0;
+    showScreen(el.matchScreen);
+    renderMatchBoard();
+    sound.click();
+  }
+
+  function renderMatchBoard() {
+    const board = state.matchBoards[state.matchRound];
+    state.matchSelected = null;
+    state.matchMatched = 0;
+    el.matchRound.textContent = "Board " + (state.matchRound + 1) + " / 3";
+    el.matchFeedback.className = "feedback";
+
+    el.matchJobs.innerHTML = "";
+    shuffle(board).forEach(function (job) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "match-tile";
+      btn.dataset.id = job.id;
+      btn.innerHTML = '<span class="emoji">' + job.emoji + '</span>' + job.name;
+      btn.addEventListener("click", function () { selectMatchJob(job, btn); });
+      el.matchJobs.appendChild(btn);
+    });
+
+    el.matchPlaces.innerHTML = "";
+    shuffle(board).forEach(function (job) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "match-tile";
+      btn.dataset.place = job.place;
+      btn.textContent = "📍 " + placePhrase(job.place);
+      btn.addEventListener("click", function () { chooseMatchPlace(job, btn); });
+      el.matchPlaces.appendChild(btn);
+    });
+  }
+
+  function selectMatchJob(job, btn) {
+    if (btn.classList.contains("done")) return;
+    Array.prototype.forEach.call(el.matchJobs.children, function (b) { b.classList.remove("selected"); });
+    btn.classList.add("selected");
+    state.matchSelected = { job: job, btn: btn };
+    el.matchFeedback.textContent = "Now tap the matching place! 👇";
+    el.matchFeedback.className = "feedback show try";
+    sound.clue();
+  }
+
+  function chooseMatchPlace(job, btn) {
+    if (btn.classList.contains("done")) return;
+    if (!state.matchSelected) {
+      el.matchFeedback.textContent = "Pick a job first! 🙌";
+      el.matchFeedback.className = "feedback show try";
+      return;
+    }
+    const chosen = state.matchSelected;
+    if (chosen.job.place === job.place) {
+      state.matchScore += 10;
+      el.score.textContent = String(state.score + state.matchScore);
+      bumpScore();
+      chosen.btn.classList.remove("selected");
+      chosen.btn.classList.add("done");
+      btn.classList.add("done");
+      state.matchSelected = null;
+      state.matchMatched++;
+      el.matchFeedback.textContent = "Great match! 🎉 +10 points";
+      el.matchFeedback.className = "feedback show good";
+      sound.good();
+      if (state.matchMatched === 4) {
+        state.miniTimer = setTimeout(function () {
+          state.matchRound++;
+          if (state.matchRound >= state.matchBoards.length) {
+            showMiniEnd("match", state.matchScore, 120, "Matching Star! 🔗");
+          } else {
+            renderMatchBoard();
+          }
+        }, 1000);
+      }
+    } else {
+      el.matchScreen.classList.remove("shake");
+      void el.matchScreen.offsetWidth;
+      el.matchScreen.classList.add("shake");
+      el.matchFeedback.textContent = "Try again! 💪 Look at the picture.";
+      el.matchFeedback.className = "feedback show try";
+      sound.bad();
+    }
+  }
+
+  function startSpell() {
+    state.score = 0;
+    el.score.textContent = "0";
+    state.spellCards = shuffle(JOBS).slice(0, 10);
+    state.spellIndex = 0;
+    state.spellScore = 0;
+    showScreen(el.spellScreen);
+    renderSpellRound();
+  }
+
+  function renderSpellRound() {
+    const job = state.spellCards[state.spellIndex];
+    state.spellHinted = false;
+    el.spellRound.textContent = (state.spellIndex + 1) + " / " + state.spellCards.length;
+    el.spellArt.textContent = job.emoji;
+    el.spellArt.classList.add("hidden");
+    el.spellInput.value = "";
+    el.spellInput.readOnly = false;
+    el.spellFeedback.className = "feedback";
+    el.spellHintBtn.style.display = "";
+    speakText(job.name);
+    el.spellInput.focus();
+  }
+
+  function checkSpell() {
+    const job = state.spellCards[state.spellIndex];
+    const answer = el.spellInput.value.trim().toLowerCase();
+    if (!answer) return;
+    if (answer === job.name.toLowerCase()) {
+      const points = state.spellHinted ? 10 : 20;
+      state.spellScore += points;
+      el.score.textContent = String(state.score + state.spellScore);
+      bumpScore();
+      el.spellInput.readOnly = true;
+      el.spellFeedback.textContent = "Awesome spelling! ⌨️ +" + points + " points";
+      el.spellFeedback.className = "feedback show good";
+      sound.good();
+      state.miniTimer = setTimeout(function () {
+        state.spellIndex++;
+        if (state.spellIndex >= state.spellCards.length) {
+          showMiniEnd("spell", state.spellScore, 200, "Spelling Star! ⌨️");
+        } else {
+          renderSpellRound();
+        }
+      }, 1000);
+    } else {
+      el.spellScreen.classList.remove("shake");
+      void el.spellScreen.offsetWidth;
+      el.spellScreen.classList.add("shake");
+      el.spellFeedback.textContent = "Try again! 💪 Listen carefully.";
+      el.spellFeedback.className = "feedback show try";
+      el.spellInput.value = "";
+      el.spellInput.focus();
+      sound.bad();
+    }
+  }
+
+  function showSpellHint() {
+    const job = state.spellCards[state.spellIndex];
+    state.spellHinted = true;
+    el.spellArt.classList.remove("hidden");
+    el.spellHintBtn.style.display = "none";
+    el.spellFeedback.textContent = "Hint: " + job.name.charAt(0).toUpperCase() + "..." + " — 10 points now.";
+    el.spellFeedback.className = "feedback show try";
+    speakText(job.name);
+  }
+
+  function startSentence() {
+    state.score = 0;
+    el.score.textContent = "0";
+    state.sentenceCards = shuffle(SENTENCE_BANK).slice(0, 10);
+    state.sentenceIndex = 0;
+    state.sentenceScore = 0;
+    showScreen(el.sentenceScreen);
+    renderSentenceRound();
+  }
+
+  function renderSentenceRound() {
+    const words = state.sentenceCards[state.sentenceIndex];
+    state.sentenceTiles = shuffle(words).map(function (w) { return { word: w, used: false }; });
+    state.sentencePicked = [];
+    el.sentenceRound.textContent = (state.sentenceIndex + 1) + " / " + state.sentenceCards.length;
+    el.sentenceFeedback.className = "feedback";
+    renderSentenceTiles();
+    renderSentenceAnswer();
+  }
+
+  function renderSentenceTiles() {
+    el.sentenceTiles.innerHTML = "";
+    state.sentenceTiles.forEach(function (tile, i) {
+      if (tile.used) return;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "word-tile";
+      btn.textContent = tile.word;
+      btn.addEventListener("click", function () {
+        tile.used = true;
+        state.sentencePicked.push(i);
+        renderSentenceTiles();
+        renderSentenceAnswer();
+        sound.click();
+      });
+      el.sentenceTiles.appendChild(btn);
+    });
+  }
+
+  function renderSentenceAnswer() {
+    el.sentenceAnswer.innerHTML = "";
+    el.sentenceAnswer.classList.toggle("empty", state.sentencePicked.length === 0);
+    state.sentencePicked.forEach(function (tileIndex, position) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "word-tile";
+      btn.textContent = state.sentenceTiles[tileIndex].word;
+      btn.addEventListener("click", function () {
+        state.sentenceTiles[tileIndex].used = false;
+        state.sentencePicked.splice(position, 1);
+        renderSentenceTiles();
+        renderSentenceAnswer();
+      });
+      el.sentenceAnswer.appendChild(btn);
+    });
+  }
+
+  function checkSentence() {
+    if (!state.sentencePicked.length) return;
+    const target = state.sentenceCards[state.sentenceIndex].join(" ");
+    const built = state.sentencePicked.map(function (i) { return state.sentenceTiles[i].word; }).join(" ");
+    if (built === target) {
+      state.sentenceScore += 15;
+      el.score.textContent = String(state.score + state.sentenceScore);
+      bumpScore();
+      el.sentenceFeedback.textContent = "Perfect sentence! 🧩 +15 points";
+      el.sentenceFeedback.className = "feedback show good";
+      sound.good();
+      state.miniTimer = setTimeout(function () {
+        state.sentenceIndex++;
+        if (state.sentenceIndex >= state.sentenceCards.length) {
+          showMiniEnd("sentence", state.sentenceScore, 150, "Sentence Star! 🧩");
+        } else {
+          renderSentenceRound();
+        }
+      }, 1000);
+    } else {
+      el.sentenceScreen.classList.remove("shake");
+      void el.sentenceScreen.offsetWidth;
+      el.sentenceScreen.classList.add("shake");
+      el.sentenceFeedback.textContent = "Try again! 💪 Tap a word to put it back.";
+      el.sentenceFeedback.className = "feedback show try";
+      sound.bad();
+    }
+  }
+
+  function showMiniEnd(activity, score, max, title) {
+    state.activity = activity;
+    const pct = score / max;
+    const stars = pct >= 0.8 ? 3 : pct >= 0.5 ? 2 : 1;
+    el.miniEndTitle.textContent = title;
+    el.miniEndStars.textContent = "⭐".repeat(stars) + "☆".repeat(3 - stars);
+    el.miniEndScore.textContent = score + " / " + max;
+    el.miniEndNote.textContent = stars === 3 ? "Perfect! You are a superstar." : stars === 2 ? "Great job! Keep practicing." : "Well done! Try again to improve.";
+    saveActivityResult(activity, score);
+    showScreen(el.miniEndScreen);
+    sound.win();
+    launchConfetti(window.innerWidth / 2, window.innerHeight * 0.35);
+  }
+
+  /* ---------------- Game flow ---------------- */
+  function startGame() {
+    if (state.advanceTimer) clearTimeout(state.advanceTimer);
+    state.rounds = buildRounds();
+    state.index = 0;
+    state.score = 0;
+    state.streak = 0;
+    state.speakDone = 0;
+    state.speakIndex = 0;
+    el.score.textContent = "0";
+    sound.click();
+    showScreen(el.gameScreen);
+    renderRound();
+  }
+
+  function renderRound() {
+    const round = state.rounds[state.index];
+    const p = PRONOUNS[round.pronoun];
+    const job = round.job;
+
+    state.clueLevel = 0;
+    state.answered = false;
+    state.wrongAttempts = 0;
+
+    el.roundBadge.textContent = "Round " + (state.index + 1) + " / " + TOTAL_ROUNDS;
+    el.questionText.innerHTML = p.jobQuestion;
+    el.subQuestion.textContent = "Read the clues and choose the right job!";
+    el.feedback.className = "feedback";
+    el.feedback.textContent = "";
+    el.gameScreen.classList.remove("shake");
+
+    renderProgress();
+
+    const clueData = [
+      { label: p.whereQuestion, text: p.subject + " " + p.workVerb + " " + placePhrase(job.place) + "." },
+      { label: p.doQuestion, text: round.pronoun === "your" ? job.you : job.he.replace(/\{P\}/g, p.subject) },
+      { label: "Look at the picture!", text: "", emoji: job.emoji }
+    ];
+
+    el.clues.innerHTML = "";
+    clueData.forEach(function (c, i) {
+      const div = document.createElement("div");
+      div.className = "clue locked";
+      div.dataset.level = String(i + 1);
+      div.innerHTML =
+        '<div class="num">' + (i + 1) + '</div>' +
+        '<div class="body"><span class="label">' + c.label + '</span><span class="text">' + c.text + '</span></div>' +
+        (c.emoji ? '<div class="emoji" aria-hidden="true">' + c.emoji + '</div>' : "");
+      el.clues.appendChild(div);
+    });
+
+    el.options.innerHTML = "";
+    round.options.forEach(function (option, i) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option";
+      btn.textContent = option.name;
+      btn.dataset.id = option.id;
+      btn.innerHTML = '<span class="key">' + (i + 1) + '</span>' + option.name;
+      btn.addEventListener("click", function () { chooseAnswer(option.id, btn); });
+      el.options.appendChild(btn);
+    });
+
+    revealClue();
+  }
+
+  function revealClue() {
+    if (state.clueLevel >= 3) return;
+    const next = state.clueLevel + 1;
+    const clueEl = el.clues.children[next - 1];
+    clueEl.classList.remove("locked");
+    clueEl.classList.add("pop");
+    if (next === 3) clueEl.classList.add("big-emoji");
+    state.clueLevel = next;
+
+    updatePointsBadge();
+    sound.clue();
+
+    if (state.clueLevel < 3) {
+      el.clueBtn.style.display = "";
+      el.clueBtn.innerHTML = (state.clueLevel === 1 ? "Need another clue? " : "One more clue? ") + "<span>−10 pts</span>";
+    } else {
+      el.clueBtnRow.style.minHeight = "52px";
+      el.clueBtn.style.display = "none";
+    }
+  }
+
+  function updatePointsBadge() {
+    const pts = 40 - state.clueLevel * 10;
+    el.pointsBadge.textContent = "⭐ " + pts + " points" + (state.streak > 1 ? "  🔥 " + state.streak : "");
+  }
+
+  function chooseAnswer(id, btn) {
+    if (state.answered || btn.disabled) return;
+    const round = state.rounds[state.index];
+
+    if (id === round.job.id) {
+      state.answered = true;
+      state.streak++;
+      state.score += 40 - state.clueLevel * 10;
+      el.score.textContent = String(state.score);
+      bumpScore();
+      updatePointsBadge();
+      btn.classList.add("correct");
+      Array.prototype.forEach.call(el.options.children, function (b) { b.disabled = true; });
+
+      el.feedback.textContent = randomFrom(PRAISE) + "  It's a " + round.job.name + "!";
+      el.feedback.className = "feedback show good";
+      sound.good();
+
+      const rect = btn.getBoundingClientRect();
+      launchConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      state.advanceTimer = setTimeout(nextRound, 1900);
+    } else {
+      btn.disabled = true;
+      btn.classList.add("wrong");
+      state.wrongAttempts++;
+      state.streak = 0;
+      updatePointsBadge();
+      el.gameScreen.classList.remove("shake");
+      void el.gameScreen.offsetWidth;
+      el.gameScreen.classList.add("shake");
+      el.feedback.textContent = randomFrom(TRY_AGAIN);
+      el.feedback.className = "feedback show try";
+      if (state.wrongAttempts === 1) {
+        el.subQuestion.textContent = "Hint: it starts with '" + round.job.name.charAt(0).toUpperCase() + "' — " + placePhrase(round.job.place) + ".";
+      } else if (state.wrongAttempts >= 2) {
+        Array.prototype.forEach.call(el.options.children, function (b) {
+          if (b.dataset.id === round.job.id) b.classList.add("correct");
+        });
+        el.subQuestion.textContent = "Look at the green button — tap it! 😊";
+      }
+      sound.bad();
+    }
+  }
+
+  function nextRound() {
+    state.index++;
+    if (SPEAKING_CHECKPOINTS.indexOf(state.index) !== -1) {
+      openSpeaking(state.index === TOTAL_ROUNDS);
+    } else if (state.index >= TOTAL_ROUNDS) {
+      showEnd();
+    } else {
+      renderRound();
+    }
+  }
+
+  /* ---------------- Speaking breaks ---------------- */
+  function openSpeaking(afterLastRound) {
+    state.speakAfterLast = afterLastRound;
+    state.speakSet = SPEAKING_SETS[SPEAKING_CHECKPOINTS.indexOf(state.index)] || SPEAKING_SETS[0];
+    state.speakIndex = 0;
+    state.answerShown = false;
+    showScreen(el.speakScreen);
+    renderProgress();
+    renderSpeakPrompt();
+    sound.clue();
+  }
+
+  function renderSpeakPrompt() {
+    const item = state.speakSet[state.speakIndex];
+    el.speakCount.textContent = (state.speakIndex + 1) + " / " + state.speakSet.length;
+    el.speakEmoji.textContent = item.emoji;
+    el.speakQuestion.textContent = item.q;
+    el.speakAnswer.innerHTML = "<b>Model answer:</b> " + item.a;
+    el.speakAnswer.classList.remove("show");
+    el.showAnswerBtn.style.display = "";
+    el.showAnswerBtn.textContent = "Show answer 👀";
+    state.answerShown = false;
+
+    el.speakDots.innerHTML = "";
+    state.speakSet.forEach(function (_, i) {
+      const dot = document.createElement("span");
+      if (i < state.speakIndex) dot.className = "done";
+      else if (i === state.speakIndex) dot.className = "current";
+      el.speakDots.appendChild(dot);
+    });
+  }
+
+  function showSpeakAnswer() {
+    if (state.answerShown) return;
+    state.answerShown = true;
+    el.speakAnswer.classList.add("show");
+    el.showAnswerBtn.style.display = "none";
+    sound.clue();
+    speakText(state.speakSet[state.speakIndex].a);
+  }
+
+  function finishSpeakPrompt() {
+    state.speakDone++;
+    sound.good();
+    state.speakIndex++;
+    if (state.speakIndex >= state.speakSet.length) {
+      if (state.speakAfterLast) showEnd();
+      else renderRound();
+    } else {
+      renderSpeakPrompt();
+    }
+  }
+
+  function showEnd() {
+    const pct = state.score / MAX_SCORE;
+    const stars = pct >= 0.8 ? 3 : pct >= 0.5 ? 2 : 1;
+    el.endStars.textContent = "⭐".repeat(stars) + "☆".repeat(3 - stars);
+    el.finalScore.textContent = state.score + " / " + MAX_SCORE;
+    el.speakRecap.textContent = "🎤 Speaking practice: " + state.speakDone + " / " + TOTAL_SPEAKING;
+    el.endTitle.textContent = stars === 3 ? "Wonderful detective! 🕵️" : "You're a Job Detective!";
+    el.endNote.textContent = stars === 3
+      ? "Perfect! You know all the jobs by heart."
+      : stars === 2
+        ? "Great work! A little more practice and you'll be perfect."
+        : "Well done! Play again and you'll get even better.";
+    saveActivityResult("adventure", state.score);
+    showScreen(el.endScreen);
+    renderProgress();
+    sound.win();
+    launchConfetti(window.innerWidth / 2, window.innerHeight * 0.35);
+  }
+
+  /* ---------------- Events ---------------- */
+  el.startBtn.addEventListener("click", openFlashcards);
+  el.againBtn.addEventListener("click", openFlashcards);
+  el.flashPrevBtn.addEventListener("click", function () { moveFlash(-1); });
+  el.flashNextBtn.addEventListener("click", function () { moveFlash(1); });
+  el.flashShuffleBtn.addEventListener("click", shuffleFlashcards);
+  el.flashSpeakBtn.addEventListener("click", speakFlashcard);
+  el.flashStartBtn.addEventListener("click", showHub);
+  el.homeBtn.addEventListener("click", showHub);
+  document.querySelectorAll(".hub-card").forEach(function (card) {
+    card.addEventListener("click", function () { startActivity(card.dataset.activity); });
+  });
+  el.miniAgainBtn.addEventListener("click", function () { startActivity(state.activity); });
+  el.miniHomeBtn.addEventListener("click", showHub);
+  el.resetProgressBtn.addEventListener("click", function () {
+    if (window.confirm("Reset all saved activity stars?")) {
+      try { localStorage.removeItem(PROGRESS_KEY); } catch (e) { /* ignore */ }
+      renderHubBadges();
+      sound.clue();
+    }
+  });
+  el.spellHearBtn.addEventListener("click", function () {
+    speakText(state.spellCards[state.spellIndex].name);
+  });
+  el.spellCheckBtn.addEventListener("click", checkSpell);
+  el.spellHintBtn.addEventListener("click", showSpellHint);
+  el.spellInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); checkSpell(); }
+  });
+  el.sentenceCheckBtn.addEventListener("click", checkSentence);
+  el.sentenceResetBtn.addEventListener("click", renderSentenceRound);
+  el.voiceSelect.addEventListener("change", function () {
+    try { localStorage.setItem("jobDetectivesVoice", this.value); } catch (e) { /* ignore */ }
+    sound.click();
+  });
+  el.clueBtn.addEventListener("click", revealClue);
+  el.showAnswerBtn.addEventListener("click", showSpeakAnswer);
+  el.speakDoneBtn.addEventListener("click", finishSpeakPrompt);
+  el.soundBtn.addEventListener("click", function () {
+    state.soundOn = !state.soundOn;
+    el.soundBtn.textContent = state.soundOn ? "🔊" : "🔇";
+    el.soundBtn.classList.toggle("off", !state.soundOn);
+    el.soundBtn.setAttribute("aria-label", state.soundOn ? "Turn sound off" : "Turn sound on");
+    if (state.soundOn) sound.click();
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (el.flashScreen.classList.contains("active")) {
+      if (e.key === "ArrowLeft") moveFlash(-1);
+      else if (e.key === "ArrowRight") moveFlash(1);
+      else if (e.key.toLowerCase() === "s") speakFlashcard();
+    } else if (el.gameScreen.classList.contains("active")) {
+      if (e.key >= "1" && e.key <= "4") {
+        const btn = el.options.children[Number(e.key) - 1];
+        if (btn && !btn.disabled) btn.click();
+      } else if ((e.key === " " || e.key.toLowerCase() === "c") && state.clueLevel < 3 && !state.answered) {
+        e.preventDefault();
+        revealClue();
+      }
+    } else if (el.speakScreen.classList.contains("active")) {
+      if (e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        if (state.answerShown) finishSpeakPrompt();
+        else showSpeakAnswer();
+      }
+    }
+  });
+
+  renderProgress();
+  el.progress.style.display = "none";
+  populateVoiceSelect();
+  renderHubBadges();
+})();
+</script>
+</body>
+</html>
